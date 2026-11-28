@@ -1,7 +1,7 @@
 # otzaria-plugins
 
 קוד המקור של שני תוספים לאוצריא, מאת Bshlomecha (איש-שלו'): **המשנה המסורה** ו**המקרא כמסורה**.
-הועלה כדי לאפשר ל-י. פל. ולאחרים לשלוח PR-ים ליעילות (זיכרון · GPU · זמן טעינה) — ראו
+הועלה כדי לאפשר ל-י.פל ולאחרים לשלוח PR-ים ליעילות (זיכרון · GPU · זמן טעינה) — ראו
 [השרשור בפורום](https://otzaria.org/forum/post/50793).
 
 Source code of two Otzaria plugins (HTML/JS, no framework, no network): `mishna-kemasora`, `mikra-kemasora`.
@@ -32,4 +32,4 @@ Source code of two Otzaria plugins (HTML/JS, no framework, no network): `mishna-
 
 ## רישיון
 
-הרישיון של הקוד טרם נקבע על ידי הבעלים; לפני מיזוג PR יש לתאם עימו. נוסח המקרא: CC BY-SA 4.0. גופן Drugulin CLM: ראו `src/CREDITS.txt`.
+הקוד ברישיון MIT — ראו `LICENSE`. הרישיון חל על הקוד בלבד; נוסחים, נתונים וגופנים של צד שלישי נשארים ברישיונם (ראו `CREDITS`/הערות).
