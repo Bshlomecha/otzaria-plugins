@@ -1,0 +1,807 @@
+/* «מקרא כמסורה» — מראה תואם לאוצריא (sdk/DESIGN_GUIDE.md).
+   כל צבע בא מערכת הנושא דרך משתני CSS; הערכים כאן הם ברירות מחדל בלבד,
+   עד שמגיעה הערכה מן המארח (applyTheme שב-app.js). */
+
+:root {
+  --color-primary: #6750A4;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #625B71;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #E8DEF8;
+  --color-on-secondary-container: #1D192B;
+  --color-surface: #FFFBFE;
+  --color-on-surface: #1C1B1F;
+  --color-on-surface-variant: #49454F;
+  --color-surface-container-low: #F7F2FA;
+  --color-surface-container: #F3EDF7;
+  --color-surface-container-high: #ECE6F0;
+  --color-surface-container-highest: #E6E0E9;
+  --color-error: #B3261E;
+  --color-on-error: #FFFFFF;
+  --color-outline: #79747E;
+  --color-outline-variant: #CAC4D0;
+  --color-inverse-surface: #313033;
+  --color-on-inverse-surface: #F4EFF4;
+  --color-shadow: #000000;
+  --color-scrim: #000000;
+  /* גוונים עדינים, נגזרים מן הערכה */
+  --color-primary-subtle: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  --color-secondary-subtle: color-mix(in srgb, var(--color-secondary) 12%, transparent);
+  --shadow-soft: color-mix(in srgb, var(--color-shadow) 15%, transparent);
+  --shadow-strong: color-mix(in srgb, var(--color-shadow) 25%, transparent);
+
+  --font-ui: 'Rubik', system-ui, sans-serif;
+  --font-main: 'FrankRuhlCLM', 'David', serif;
+  /* גופן הגליון הימני (הפרשה והעלייה): דרוגולין, מסורתי, כדפוס וילנא — ארוז בתוסף
+     (Culmus, GPL v2 — CREDITS.txt) ונטען ב-app.js (FontFace) */
+  --font-gutter: 'Drugulin CLM', var(--font-ui);
+  /* מדפי האילן (תורה, נביאים, כתובים): באפור של ערכת אוצריא — גוון הקו (outline), בהיר
+     מן הכתוב — ולא בכחול (הוראת הבעלים, 19 באוקטובר); בערכה הכהה — האפור שלה */
+  --color-shelf: var(--color-outline);
+  /* שם התוסף בכותרת: זהב־חום עדין (הוראת הבעלים, 15.11) */
+  --color-brand-gold-1: #8A5A1C;
+  --color-brand-gold-2: #B8862F;
+  --color-brand-gold-3: #7A4F19;
+  /* «ערך מקרא»: הדגשה בצבע ואפור, כבקובץ הוורד */
+  --color-erech-highlight: #FFF176;
+  --color-erech-on-highlight: #1C1B1F;
+  --color-erech-grey: #8C8C8C;
+  --reading-size: 1.5rem;
+  --line-height: 1.5;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* סדרת הכלים — כדגם «חלקי בתורה» (הוראת הבעלים, 24.11: «להשוות התפריטים והכפתורים
+     הכל בסדרה אחת … וכל הכלים עדינים»; `תוסף — חלקי בתורה/דגם הכותרת והכפתורים.md`) */
+  --color-divider: color-mix(in srgb, var(--color-brand-gold-2) 28%, var(--color-outline-variant));
+  --ctl-h: 2rem;
+  --ctl-fs: 0.82rem;
+  --ctl-fw: 500;
+  --ctl-border: color-mix(in srgb, var(--color-outline-variant) 70%, transparent);
+  --ctl-hover: color-mix(in srgb, var(--color-on-surface) 6%, transparent);
+  --ctl-icon: 1.1rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  direction: rtl;
+  overflow: hidden;
+}
+button, select, input, textarea { font-family: var(--font-ui); font-size: 0.9rem; color: inherit; }
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ── השלד: פס עליון קבוע ותוכן שגולל ── */
+.app-shell { display: flex; flex-direction: column; height: 100%; }
+
+/* הפס העליון — כדגם «חלקי בתורה» (הוראת הבעלים, 24.11: «להשוות כל הכותרות לצורה של
+   'חלקי בתורה', ברוחב וגובה ואופי וצבע»): 60 פיקסלים, לוגו 46, השם בדרוגולין 2.3rem
+   בהדרגת זהב־חום, כותרת המשנה ברוביק דק בזהב. */
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  height: 60px; padding: 0 16px; flex-shrink: 0; min-width: 0;
+  background: var(--color-surface-container-high);
+}
+/* הלוגו והכיתוב (הוראת הבעלים): הלוגו בימין, והכיתוב אחריו. גובה בלבד ורוחב
+   אוטומטי — האותיות ביחסן המקורי, מרובעות ולא משוכות; בלי object-fit. */
+.topbar .topbar-brand { display: flex; align-items: center; gap: 12px; flex: 0 1 auto; min-width: 0; }
+.topbar .brand-mark { height: 46px; width: auto; flex: 0 0 auto; display: block; }
+.topbar .brand-title { margin: 0; display: flex; align-items: center; min-width: 0; }
+.topbar .brand-wordmark { height: 30px; width: auto; flex: 0 0 auto; display: block; }
+.topbar .topbar-titles { display: flex; flex-direction: column; min-width: 0; flex: 0 1 auto; margin-inline-start: 6px; }
+.topbar .subtitle {
+  font-family: var(--font-ui); font-weight: 300; font-size: 0.9rem; line-height: 1.3;
+  color: var(--color-brand-gold-1); opacity: 0.85;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.topbar .topbar-actions {
+  display: flex; align-items: center; gap: 4px;
+  margin-inline-start: auto; min-width: 0; flex: 0 0 auto;
+}
+/* כפתורי הסמל בפס: עיגול 36, סמל 20, בלי מסגרת (סדרת הכלים) */
+.topbar .topbar-icon {
+  width: 36px; height: 36px; padding: 0; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--color-on-surface-variant);
+  border: 0; border-radius: 50%; cursor: pointer;
+}
+.topbar .topbar-icon .icon { width: 20px; height: 20px; display: block; }
+.topbar .topbar-icon:hover { background: var(--ctl-hover); color: var(--color-on-surface); }
+.topbar .topbar-icon[aria-expanded="true"] { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+.topbar .topbar-icon:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+/* «קריאות מיוחדות» · «החלפת ציונים» — שמם גלוי בקביעות (הוראת הבעלים), אבל בגלולה
+   עדינה של הסדרה: מסגרת דקה, בלי צל ובלי מילוי */
+.topbar .topbar-replace {
+  display: inline-flex; align-items: center; gap: 0.35rem; flex: 0 0 auto;
+  height: var(--ctl-h); padding: 0 0.8rem;
+  font: inherit; font-size: var(--ctl-fs); font-weight: var(--ctl-fw); white-space: nowrap;
+  background: transparent; color: var(--color-on-surface);
+  border: 1px solid var(--ctl-border); border-radius: var(--radius-pill); cursor: pointer;
+}
+.topbar .topbar-replace .icon { width: var(--ctl-icon); height: var(--ctl-icon); display: block; }
+.topbar .topbar-replace:hover { background: var(--ctl-hover); }
+.topbar .topbar-replace:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+@media (max-width: 1250px) { .topbar .topbar-titles { display: none; } }
+@media (max-width: 600px) {
+  .topbar { height: 48px; padding: 0 8px; gap: 6px; }
+  .topbar .brand-mark { height: 34px; }
+  .topbar .brand-wordmark { height: 22px; }
+  .topbar .topbar-replace { padding: 0 0.6rem; }
+}
+/* בצר מאוד — הגלולות בסמל בלבד (השם נשאר בתיאור), כדי שלא יעלו על שם התוסף */
+@media (max-width: 520px) {
+  .topbar .topbar-replace { width: 36px; height: 36px; padding: 0; justify-content: center; border-color: transparent; border-radius: 50%; }
+  .topbar .topbar-replace span { display: none; }
+}
+
+/* השורה שמתחת לפס: כפתור חלונית הצד, בקצה הימני — כבקורא של אוצריא
+   (NavPanelToggleButton: IconButton רגיל, 40 על 40, סמל 24, onSecondaryContainer).
+   בצבע החלונית, כדי שהחלונית תיראה כהמשך שלה. */
+.subbar {
+  display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0;
+  min-height: 2.9rem; padding: 0.2rem 0.5rem;
+  background: var(--color-surface-container-low);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding: 0; flex: 0 0 auto;
+  background: transparent; border: 0; border-radius: 50%;
+  color: var(--color-on-surface-variant); cursor: pointer;
+}
+.icon-btn .icon { width: 20px; height: 20px; display: block; }
+.icon-btn:hover { background: var(--ctl-hover); color: var(--color-on-surface); }
+.icon-btn:active { background: color-mix(in srgb, var(--color-on-surface) 10%, transparent); }
+.icon-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+
+.body { flex: 1; display: flex; min-height: 0; position: relative; }
+
+/* ── הניווט: ספר, פרשה ועלייה; והפרקים כחלוקה משנית ── */
+/* חלונית הצד — בימין, כעץ הספרייה באוצריא: ניווט ואיתור בלשוניות */
+.side {
+  width: 16rem; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0;
+  background: var(--color-surface-container-low);
+  border-inline-end: 1px solid var(--color-outline-variant);
+}
+/* הלשוניות — כדגם «חלקי בתורה»: קו תחתון בזהב בלבד, בלי רקע מלא; משקל 500 */
+.side-tabs { display: flex; gap: 0.1rem; padding: 0.45rem 0.4rem 0; border-bottom: 1px solid var(--color-outline-variant); }
+.side-tabs button {
+  flex: 1; background: transparent; border: 0; cursor: pointer;
+  padding: 0.45rem 0.2rem; font-size: var(--ctl-fs); font-weight: var(--ctl-fw); color: var(--color-on-surface-variant);
+  border-bottom: 2px solid transparent; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.side-tabs button[aria-selected="true"] { color: var(--color-brand-gold-3); border-bottom-color: var(--color-brand-gold-2); }
+.side-tabs button:hover { background: var(--ctl-hover); }
+.side-tabs button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.nav { flex: 1; min-height: 0; overflow-y: auto; padding: 0.75rem 0.5rem 1.5rem; }
+.find { flex: 1; min-height: 0; overflow-y: auto; padding: 0.75rem 0.6rem 1.5rem; }
+.find-form { display: flex; gap: 0.4rem; }
+.find-form .input { flex: 1; min-width: 0; }
+.find .hint { font-size: 0.75rem; color: var(--color-on-surface-variant); margin: 0.4rem 0.1rem 0.6rem; }
+.find-list { list-style: none; margin: 0.3rem 0 0; padding: 0; }
+.find-list button {
+  display: block; width: 100%; text-align: start; background: transparent; border: 0;
+  border-radius: var(--radius-sm); padding: 0.35rem 0.4rem; cursor: pointer; color: var(--color-on-surface);
+}
+.find-list button:hover { background: var(--color-secondary-subtle); }
+.find-list button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.find-scope { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; margin: 0.5rem 0.1rem 0; cursor: pointer; }
+.find-book { font-weight: 700; font-size: 0.85rem; color: var(--color-on-surface-variant); margin: 0.6rem 0.4rem 0.1rem; }
+.find-ref { font-weight: 700; color: var(--color-primary); margin-inline-end: 0.4em; font-size: 0.8rem; }
+.find-text { font-family: var(--font-main); font-size: 0.95rem; line-height: 1.5; }
+.find-text mark.find-hit { background: var(--color-primary-subtle); color: inherit; border-radius: var(--radius-sm); }
+.flash { background: var(--color-primary-subtle); border-radius: var(--radius-sm); transition: background 0.6s; }
+/* קריאות מיוחדות: טווח הקריאה שנבחר, עד הבחירה הבאה */
+.reading-mark { background: color-mix(in srgb, var(--color-primary) 9%, transparent); border-radius: var(--radius-sm); }
+.reading-list { margin: 0.3rem 0 0.8rem; padding: 0; list-style: none; }
+.reading-list li { margin: 0.2rem 0; }
+.reading-link {
+  width: 100%; text-align: right; padding: 0.4rem 0.7rem;
+  background: transparent; color: var(--color-on-surface);
+  border: 1px solid var(--ctl-border); border-radius: var(--radius-sm);
+  font-family: var(--font-main); font-size: 1rem; cursor: pointer;
+}
+.reading-link:hover { background: var(--ctl-hover); }
+/* קבוצת בחירה בחלון צף — בלי מסגרת הדפדפן, כבחלונית התצוגה (סדרת הכלים) */
+.overlay-body fieldset { border: 0; margin: 0 0 0.75rem; padding: 0; }
+.overlay-body fieldset > legend { font-size: 0.8rem; font-weight: 700; color: var(--color-brand-gold-3); margin-bottom: 0.3rem; padding: 0; }
+.reading-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+/* האילן — כ-NavTreeTile של אוצריא: שורה, וחץ בקצה שמסתובב בפתיחה */
+.nav-row { display: flex; align-items: center; gap: 0.25rem; }
+.nav-row > button:not(.nav-chev) { flex: 1; min-width: 0; }
+.nav .nav-chev {
+  flex: 0 0 auto; width: 1.5rem; height: 1.5rem; padding: 0; margin-inline-start: 0.15rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; color: var(--color-on-surface-variant);
+  background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-outline-variant);
+}
+.nav .nav-chev:hover { background: var(--color-secondary-container); }
+.nav .nav-leaf { background: none; box-shadow: none; pointer-events: none; }
+.nav-chev .icon { width: 1rem; height: 1rem; transition: transform 250ms ease-in-out; }
+.nav-chev[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.nav-children { padding-inline-start: 0.75rem; }
+/* שמות המדפים והספרים — מיושרים לימין, בקו אחד (הוראת הבעלים); ההזחה — מן הפרשות ומטה */
+.nav-children.nav-flush { padding-inline-start: 0.6rem; }
+/* «סגירת הכל» (הוראת הבעלים): כפתור עדין בקצה שורת הלשוניות, ללא רקע — אינו מסתיר את הרשימה */
+.side-tabs .nav-collapse {
+  flex: 0 0 auto; margin-inline-start: auto; width: 1.9rem; height: 1.9rem; padding: 0; align-self: center;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: 50%; cursor: pointer;
+  color: var(--color-on-surface-variant); opacity: 0.6;
+}
+.side-tabs .nav-collapse:hover, .side-tabs .nav-collapse:focus-visible { opacity: 1; background: var(--color-secondary-subtle); }
+.side-tabs .nav-collapse[hidden] { display: none; }
+.side-tabs .nav-collapse .icon { width: 1.1rem; height: 1.1rem; display: block; }
+/* הדרגה בכותרות האילן, כב«מקור נפתח» (הוראת הבעלים): המדפים והספרים בדרוגולין —
+   המדפים מעט גדולים ובאפור, הספרים בשחור; הפרשות, העליות והפרקים — בגופן הפשוט */
+/* דרוגולין קטן בקנה מידתו מגופני הממשק — ולכן גדול משמעותית (הוראת הבעלים) */
+.nav .nav-section { font-family: var(--font-gutter); font-weight: 700; font-size: 1.4rem; color: var(--color-shelf); }
+.nav .nav-book { font-family: var(--font-gutter); font-weight: 700; font-size: 1.25rem; color: var(--color-on-surface); }
+/* תרי עשר: כל נביא — בדרוגולין, מעט קטן מן הספר */
+.nav .nav-subbook { font-family: var(--font-gutter); font-weight: 700; font-size: 1.1rem; color: var(--color-on-surface); }
+.nav .nav-head { font-weight: 600; font-size: 0.8rem; color: var(--color-on-surface-variant); padding: 0.35rem 0.6rem 0.15rem; }
+.nav button {
+  display: block; width: 100%; text-align: start;
+  background: transparent; border: 0; border-radius: var(--radius-sm);
+  padding: 0.3rem 0.6rem; cursor: pointer; color: var(--color-on-surface);
+}
+.nav button:hover { background: var(--color-secondary-subtle); }
+.nav button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.nav button[aria-current="true"] {
+  background: color-mix(in srgb, var(--color-secondary-container) 40%, transparent); color: var(--color-on-surface);
+}
+.nav .nav-parasha { font-weight: 700; }
+.nav .nav-joined .nav-parasha { font-weight: 500; color: var(--color-on-surface-variant); }
+.nav .nav-aliyah { padding-inline-start: 1.4rem; font-weight: 300; font-size: 0.85rem; }
+.nav .nav-aliyah .range { color: var(--color-on-surface-variant); margin-inline-start: 0.4em; font-size: 0.9em; }
+.nav .nav-chapters { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 0.25rem; }
+.nav .nav-chlist { font-weight: 600; font-size: 0.85rem; color: var(--color-on-surface-variant); }
+.nav .nav-part { margin: 0.5rem 0.5rem 0.2rem; font-size: 0.8rem; font-weight: 600; color: var(--color-on-surface-variant); }
+.nav .nav-chapters button {
+  width: auto; min-width: 2.3rem; text-align: center; padding: 0.2rem 0.3rem;
+  font-size: 0.8rem; font-weight: 300; color: var(--color-on-surface-variant);
+}
+@media (max-width: 760px) {
+  .side { position: absolute; z-index: 50; top: 0; bottom: 0; right: 0; box-shadow: 0 8px 24px var(--shadow-soft); }
+}
+
+/* ── הדף ── */
+.app-content { flex: 1; min-width: 0; overflow-y: auto; padding: 1rem 0.5rem 4rem; outline: none; }
+.page { max-width: 52rem; margin: 0 auto; }
+.status { text-align: center; color: var(--color-on-surface-variant); padding: 3rem 1rem; }
+.status.error { color: var(--color-error); }
+
+.book {
+  font-family: var(--font-main);
+  font-size: var(--reading-size);
+  line-height: max(var(--line-height), 1.75);
+  /* בלי kerning: בפרנק־רוהל (גופן אוצריא) וב-SBL Hebrew, ה-kerning עם היישור לשני
+     הצדדים מזיז את תחילת השורות פנימה מן השוליים הימניים (נמדד: עד 106px; בלעדיו —
+     אפס). מיקום הניקוד והטעמים — בתכונות אחרות של הגופן, ואינו נפגע. */
+  font-kerning: none;
+  color: var(--color-on-surface);
+  /* הגליונות: פרשה ועלייה מימין, פרק ופסוק משמאל */
+  padding-right: 4.2em; /* הגליון הימני — פרשה, עלייה וקרי */
+  padding-left: 2.6em;
+}
+.book-title {
+  /* בדרוגולין (הוראת הבעלים), באותו גודל נראה: דרוגולין קטן בכ-8% מפרנק־רוהל
+     (נמדד ברוחב), ולכן 1.78em במקום 1.65em — כשתי נקודות יותר */
+  font-family: var(--font-gutter); font-size: 1.78em; font-weight: 700;
+  text-align: center; margin: 0.3em 0 0.6em; line-height: 1.3;
+}
+.para { position: relative; margin: 0 0 0.55em; text-align: justify; }
+.v { }
+
+/* {פ} ו-{ס}: סימוני המהדורה, באפור ומוקטנים; אינם נכנסים להעתקה */
+.mk {
+  font-family: var(--font-ui); font-size: 0.5em; font-weight: 400;
+  color: color-mix(in srgb, var(--color-on-surface-variant) 70%, transparent);
+  user-select: none;
+}
+/* ריווח הסתומה: רווח רגיל ומורחב. כשהשורה נשברת בו הוא נבלע, ואינו עובר לראש
+   השורה הבאה (כפי שעשתה תיבת inline-block). */
+/* השיעור: «למשפחותיכם» ורווח רגיל לפניה ואחריה — --setuma-ws נמדד ב-app.js
+   (setSetumaGap). 2.2em — רק עד המדידה הראשונה. */
+.gap { word-spacing: var(--setuma-ws, 2.2em); }
+/* בין חומש לחומש ובין נביא לנביא: שיטין ריקות — מספרן ב-app.js (GAP_LINES), ביחידת lh */
+.book-gap { display: block; }
+/* בין חומש לחומש: הכותרת בתוך השיטין הריקות, ללא שינוי גובהן */
+.book-gap-titled { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.book-gap-titled .part-head { margin: 0; width: 100%; }
+/* תרי עשר: כותרת הנביא — קטנה מעט ואפורה, בדרוגולין; הסמל משמאל (הבעלים, 19.11) */
+.part-head { position: relative; font-family: var(--font-gutter); font-size: 1.4em; font-weight: 700; text-align: center;
+  color: var(--color-on-surface-variant); margin: 0.2em 0 0.5em; line-height: 1.3; }
+.book-gap-titled .book-title { margin: 0; width: 100%; } /* מלוא הרוחב — כדי שסמל «מקור נפתח» ייישר לשמאל, כבשאר הספרים */
+
+/* ציוני הגליון. top:auto — בגובה השורה שבה הפסוק מתחיל. המיכל (.gl) בגופן
+   ובגובה השורה של הכתוב, והתווית (.t) קטנה בתוכו: כך שורת הבסיס שלה היא
+   שורת הבסיס של הכתוב. */
+.gl {
+  position: absolute; top: auto;
+  font: inherit; font-style: normal;
+  white-space: nowrap; user-select: none; pointer-events: none;
+  /* לא יורש את ההזחה התלויה של חצי הפסוק (text-indent) — אחרת הציון זז אל תוך הכתוב */
+  text-indent: 0;
+}
+.gl .t {
+  display: inline-block; vertical-align: baseline;
+  font-family: var(--font-ui); line-height: 1.3;
+}
+.g-cv { left: 0; transform: translateX(calc(-100% - 0.45em)); }
+.g-cv .t {
+  font-size: 0.5em; font-weight: 300;
+  color: color-mix(in srgb, var(--color-on-surface-variant) 62%, transparent);
+}
+.g-cv b { font-weight: 800; }
+/* ספר כפול: «שמואל א», «שמואל ב» — מעל הפרק הראשון של החלק, מעט גדול ובאפור */
+.g-cv .bk { font-size: 1.25em; font-weight: 600; }
+.g-cv.merged { display: none; }
+/* «קורא הדורות» (1409): השנה בגליון השמאלי, מתחת לציון הפרק והפסוק — קטנה ובחום־זהב בהיר; ריחוף מראה את המאורע */
+/* הבעלים 25.11: השנה מופרדת מציון הפרק והפסוק — מעט שמאלה ממנו, ולא מקבילה לו — בכתב דרוגלין (גופן הכותרות) ובזהב */
+.g-dr { left: 0; transform: translateX(calc(-100% - 2.6em)); pointer-events: auto; cursor: pointer; }
+.g-dr .t { font-family: 'Drugulin CLM', var(--font-gutter); font-size: 0.56em; font-weight: 700; letter-spacing: 0.01em; color: color-mix(in srgb, var(--color-brand-gold-2) 92%, transparent); }
+.g-dr:hover .t { color: var(--color-brand-gold-1); }
+.g-dv { right: 0; transform: translateX(calc(100% + 0.5em)); text-align: right; }
+.g-dv .t { font-family: var(--font-gutter); font-size: 0.72em; color: var(--color-on-surface-variant); }
+/* בגופן מודגש בלבד (דרוגולין), ההבדל בגודל ובגוון (הוראת הבעלים): הפרשה —
+   מעט גדולה וכהה; העלייה — קטנה יותר ובאפור בהיר. */
+.g-dv b { font-size: 1.15em; font-weight: 700; color: var(--color-on-surface); }
+.g-dv .t > span { font-size: 0.85em; color: color-mix(in srgb, var(--color-on-surface-variant) 72%, transparent); }
+/* עלייה כשהפרשות מחוברות: תחת הרגילה, בגוון חלש יותר משל העלייה הרגילה */
+.g-jn .t > span { color: color-mix(in srgb, var(--color-on-surface-variant) 52%, transparent); }
+
+/* כתיב וקרי: הכתיב בגוף, והקרי — מנוקד ומוטעם — בגליון הימני */
+.g-kq { right: 0; transform: translateX(calc(100% + 0.5em)); text-align: right; }
+.g-kq .t { font-family: var(--font-main); font-size: 0.72em; color: var(--color-on-surface-variant); }
+/* קרי של כמה מילים: נשבר בתוך רוחב הגליון (4.2em פחות 0.5em, ביחידות התווית שגודלה 0.72em) */
+.g-kq { white-space: normal; }
+.g-kq .t { max-width: calc(3.7em / 0.72); }
+/* כתיב ולא קרי / קרי ולא כתיב: ההערה בגופן הממשק, תחת הקרי (או לבדה) */
+.g-kq .kq-note { display: block; font-family: var(--font-ui); font-size: 0.8em; font-weight: 300; }
+/* קרי ולא כתיב: מקום ריק בגוף, כבדפוס — רווח מורחב, כריווח הסתומה */
+.kq-gap { word-spacing: 1.6em; }
+
+/* נקוד על: נקודה אחת לכל אות, מצוירת, בגובה אחיד לכל המילה — מעל הטעמים
+   (ובתהלים כז, יג גם מתחת). הנקודה שבנוסח (U+05C4/5) אינה מוצגת. */
+.nk { position: relative; }
+.nk-up::after, .nk-down::before {
+  content: ''; position: absolute; left: 50%;
+  width: 0.13em; height: 0.13em; margin-left: -0.065em; border-radius: 50%;
+  background: currentColor; pointer-events: none;
+}
+/* הגובה — placeNekudot שב-app.js, לפי הדיו של אותיות הפסוק בגופן הנוכחי */
+.nk-up::after { top: var(--nk-top, -0.18em); }
+.nk-down::before { bottom: var(--nk-bottom, -0.3em); }
+
+/* אותיות גדולות וקטנות, כמסורה (במהדורה: <big>, <small>) */
+.mesora big { font-size: 1.4em; line-height: 0; }
+.mesora small { font-size: 0.72em; }
+
+/* צורות השירה, לפי «מקרא על פי המסורה»: שורות ותאים, ביישור וברוחב שבמהדורה */
+.song { margin: 0.35em 0 0.8em; }
+.song-row { position: relative; display: flex; margin: 0; }
+.song-cell { flex: 1 1 0; min-width: 0; padding: 0 0.3em; }
+.song-cell.al-right { text-align: right; }
+.song-cell.al-left { text-align: left; }
+.song-cell.al-center { text-align: center; }
+.song-cell:empty::after { content: '\00a0'; }
+/* ספרי אמ"ת: כל פסוק בשורה, ושני חצאיו זה לצד זה (הוראת הבעלים). ברוחב צר —
+   החצי השני בשורה הבאה, מוזח, כבדפוסים. הסף: 22em של טקסט — טור של כ-10em,
+   שבו כ-80% מן החצאים נכנסים בשורה אחת (בתהלים: חציון 8.2em, ‏80% עד 10.4em).
+   ברוחב הקריאה הרגיל (כ-26em) — זה לצד זה. */
+.book.mesora { container-type: inline-size; }
+.song.stiches { margin: 0 0 0.8em; }
+/* גלישת שורה בתוך חצי פסוק — בחצי מרווח (הוראת הבעלים): שורות אותו חצי צמודות,
+   כדי שהעין תמשיך בו ולא תקפוץ לחצי השמאלי; בין פסוק לפסוק — המרווח המלא, בריפוד. */
+.stich {
+  --stich-gap: calc(max(var(--line-height), 1.75) - 1);
+  line-height: calc(1 + var(--stich-gap) / 2);
+  padding-block: calc(var(--stich-gap) / 4 * 1em);
+}
+.stich { display: block; }
+/* שורה שגולשת בתוך חצי פסוק — מוזחת 1.5em (הזחה תלויה), שייראה המשך ולא פסוק חדש */
+.stich .song-cell { display: block; padding: 0; padding-inline-start: 1.5em; text-indent: -1.5em; }
+.stich .song-cell + .song-cell { padding-inline-start: 3.5em; }
+.stich .song-cell:empty { display: none; }
+@container (min-width: 22em) {
+  .stich { display: flex; align-items: flex-start; }
+  .stich .song-cell { padding: 0 0.3em; padding-inline-start: 1.8em; }
+  .stich .song-cell + .song-cell { padding-inline-start: 2.5em; }
+  .stich .song-cell:empty { display: block; }
+}
+
+/* «כנדפס»: פרקים, ופסוק לשורה — כתצוגה הרגילה של אוצריא */
+.printed .chapter-title {
+  font-family: var(--font-ui); font-size: 0.62em; font-weight: 800;
+  color: var(--color-on-surface-variant); text-align: center; margin: 1em 0 0.3em;
+}
+.printed .verse-line { position: relative; margin: 0 0 0.2em; text-align: justify; }
+
+/* מבנים של המהדורה */
+.mam-kq-k { color: var(--color-on-surface-variant); }
+.mam-implicit-maqaf { color: var(--color-on-surface-variant); }
+.footnote-marker {
+  font-family: var(--font-ui); font-size: 0.55em; cursor: pointer;
+  color: var(--color-primary); padding: 0 0.15em; user-select: none;
+}
+.footnote-marker:focus-visible { outline: 2px solid var(--color-primary); border-radius: var(--radius-sm); }
+i.footnote {
+  font-family: var(--font-ui); font-style: normal; font-size: 0.6em;
+  color: var(--color-on-surface-variant);
+  background: var(--color-surface-container); border-radius: var(--radius-sm);
+  padding: 0.1em 0.5em; margin: 0 0.2em;
+}
+i.footnote:not(.open) { display: none; }
+
+::selection { background: color-mix(in srgb, var(--color-primary) 22%, transparent); }
+
+/* ── חלוניות ── */
+.popover {
+  position: absolute; top: 56px; left: 12px; z-index: 200;
+  width: min(22rem, calc(100vw - 24px)); max-height: calc(100vh - 80px); overflow-y: auto;
+  background: var(--color-surface-container-highest); color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant); border-radius: var(--radius-md);
+  box-shadow: 0 4px 20px var(--shadow-soft);
+  padding: 0.75rem 1rem 1rem;
+}
+.popover fieldset { border: 0; margin: 0 0 0.6rem; padding: 0; }
+.popover legend { font-size: 0.8rem; font-weight: 700; color: var(--color-brand-gold-3); font-family: var(--font-ui); margin-bottom: 0.25rem; padding: 0; }
+.popover label { display: flex; align-items: center; gap: 0.45rem; padding: 0.15rem 0; cursor: pointer; font-size: 0.9rem; }
+.popover .font-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.popover .font-row .select { padding: 0.3rem 0.5rem; font-size: 0.85rem; }
+.popover .hint { font-size: 0.75rem; color: var(--color-on-surface-variant); margin: 0.1rem 1.6rem 0; }
+
+.overlay-scrim {
+  position: fixed; inset: 0; z-index: 300;
+  background: color-mix(in srgb, var(--color-scrim) 30%, transparent);
+}
+.overlay-panel {
+  position: fixed; top: 10px; bottom: 12px; right: 10px; z-index: 301;
+  width: min(34rem, calc(100vw - 20px));
+  background: color-mix(in srgb, var(--color-secondary) 10%, var(--color-surface));
+  color: var(--color-on-surface);
+  border-radius: var(--radius-lg); box-shadow: 0 8px 24px var(--shadow-soft);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.overlay-head {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-outline-variant);
+}
+.overlay-head h2 { margin: 0; flex: 1; font-family: var(--font-gutter); font-weight: 700; font-size: 1.55rem; line-height: 1.15; color: var(--color-brand-gold-3); }
+.overlay-body { padding: 1rem; overflow-y: auto; flex: 1; }
+.overlay-body p { margin: 0 0 0.7rem; }
+.overlay-body h3 { font-family: var(--font-gutter); font-weight: 700; font-size: 1.2rem; margin: 1rem 0 0.4rem; color: var(--color-shelf); }
+.overlay-body .small { font-size: 0.82rem; color: var(--color-on-surface-variant); }
+.overlay-body code, .overlay-body .url { direction: ltr; unicode-bidi: embed; font-size: 0.8rem; word-break: break-all; }
+
+.field-row { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin: 0.5rem 0; }
+.field-row label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; }
+.input, .select {
+  padding: 0.5rem 0.7rem; min-width: 0;
+  border: 1px solid var(--ctl-border); border-radius: var(--radius-sm);
+  background: var(--color-surface); color: var(--color-on-surface);
+  direction: rtl; outline: none;
+}
+.input:focus, .select:focus { border-color: var(--color-brand-gold-2); }
+/* תיבה ותפריט בשורה — בגובה הכפתורים (סדרת הכלים); שטח הכתיבה נשאר כמידתו */
+input.input, select.select { height: var(--ctl-h); padding: 0 0.65rem; font-size: var(--ctl-fs); font-weight: var(--ctl-fw); }
+textarea.input { width: 100%; min-height: 8rem; resize: vertical; font-family: var(--font-main); font-size: 1.05rem; line-height: 1.6; }
+/* כפתור טקסט — גלולה עדינה של הסדרה; המדגיש בגוון הערכה, לא בצבע מלא */
+.btn-primary, .btn-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+  height: var(--ctl-h); padding: 0 0.8rem; flex: 0 0 auto;
+  font: inherit; font-size: var(--ctl-fs); font-weight: var(--ctl-fw); white-space: nowrap; cursor: pointer;
+  background: transparent; color: var(--color-on-surface);
+  border: 1px solid var(--ctl-border); border-radius: var(--radius-pill);
+}
+.btn-primary { background: var(--color-secondary-container); color: var(--color-on-secondary-container); border-color: transparent; }
+.btn-primary:hover { background: color-mix(in srgb, var(--color-on-secondary-container) 8%, var(--color-secondary-container)); }
+.btn-secondary:hover { background: var(--ctl-hover); }
+.btn-primary:disabled, .btn-secondary:disabled { opacity: 0.45; cursor: default; }
+.btn-primary:focus-visible, .btn-secondary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.icon-close {
+  background: transparent; border: 0; border-radius: 50%; flex: 0 0 auto;
+  width: 36px; height: 36px; cursor: pointer; font-size: 1rem; color: var(--color-on-surface-variant);
+}
+.icon-close:hover { background: var(--ctl-hover); color: var(--color-on-surface); }
+.icon-close:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.report { margin: 0.5rem 0 0; padding: 0 1.2rem 0 0; font-size: 0.85rem; }
+.report li { margin: 0.15rem 0; }
+.report .why { color: var(--color-on-surface-variant); }
+
+.attribution { margin: 0 0 0.25rem; }
+a.ext { color: var(--color-primary); text-decoration: none; border-bottom: 1px dotted var(--color-primary); }
+a.ext:hover { border-bottom-style: solid; }
+a.ext:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; border-radius: var(--radius-sm); }
+/* ── חלון הממיר: במרכז המסך, כחלון החיפוש באוצריא ── */
+.dialog-scrim {
+  position: fixed; inset: 0; z-index: 300;
+  background: color-mix(in srgb, var(--color-scrim) 32%, transparent);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.dialog {
+  width: min(70rem, 100%); height: min(46rem, 100%);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--color-surface-container-high); color: var(--color-on-surface);
+  border-radius: var(--radius-lg); box-shadow: 0 12px 32px var(--shadow-strong);
+}
+.dialog-head { display: flex; align-items: center; gap: 0.5rem; padding: 0.9rem 1.2rem 0.3rem; }
+.dialog-head h2 { margin: 0; flex: 1; font-size: 1.2rem; font-weight: 700; }
+.dialog-lead { margin: 0 1.2rem 0.6rem; font-size: 0.85rem; color: var(--color-on-surface); line-height: 1.5; }
+/* השורה השנייה של ההסבר — בהירה וקטנה יותר */
+.dialog-lead-2 { margin-top: -0.35rem; font-size: 0.78rem; color: var(--color-on-surface-variant); }
+.dialog-options { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; padding: 0 1.2rem 0.7rem; }
+.seg-group { border: 0; margin: 0; padding: 0; }
+.seg-group legend { font-size: 0.75rem; font-weight: 600; color: var(--color-on-surface-variant); padding: 0; margin-bottom: 0.25rem; }
+.seg-group .hint { font-size: 0.72rem; color: var(--color-on-surface-variant); margin-top: 0.2rem; }
+.seg-row { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-outline); border-radius: var(--radius-pill); overflow: hidden; }
+.seg { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; padding: 0.35rem 0.85rem; font-size: 0.82rem; white-space: nowrap; border-inline-start: 1px solid var(--color-outline); }
+.seg:first-child span { border-inline-start: 0; }
+.seg input:checked + span { background: var(--color-secondary-container); color: var(--color-on-secondary-container); font-weight: 600; }
+.seg input:focus-visible + span { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.seg.disabled { cursor: default; opacity: 0.5; }
+.cs-row { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
+.cs-item {
+  display: flex; align-items: center; gap: 0.6rem;
+  border: 1px solid var(--color-outline-variant); border-radius: var(--radius-pill); padding: 0.2rem 0.75rem;
+}
+.cs-box { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; cursor: pointer; }
+.cs-item .cs-box:first-child { font-weight: 600; }
+.cs-item .cs-box + .cs-box { color: var(--color-on-surface-variant); font-size: 0.8rem; }
+.cs-box input:disabled + * , .cs-box:has(input:disabled) { opacity: 0.5; cursor: default; }
+.dialog-panes {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;
+  padding: 0 1.2rem;
+}
+.pane { display: flex; flex-direction: column; min-height: 0; }
+.pane-title { font-size: 0.8rem; font-weight: 600; color: var(--color-on-surface-variant); margin-bottom: 0.3rem; }
+.pane-text {
+  flex: 1; min-height: 0; width: 100%; resize: none; overflow: auto;
+  font-family: var(--font-main); font-size: 1.05rem; line-height: 1.65;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.pane-out { background: var(--color-surface); }
+mark.conv-new { background: var(--color-primary-subtle); color: inherit; border-radius: var(--radius-sm); padding: 0 0.1em; }
+mark.conv-warn { background: color-mix(in srgb, var(--color-error) 14%, transparent); color: inherit; border-radius: var(--radius-sm); padding: 0 0.1em; }
+.dialog-foot { display: flex; align-items: flex-start; gap: 1rem; padding: 0.7rem 1.2rem 1rem; }
+.dialog-report { flex: 1; min-width: 0; max-height: 9rem; overflow-y: auto; }
+.dialog-report p { margin: 0 0 0.3rem; }
+.dialog-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.chip {
+  border: 1px solid var(--color-outline); background: var(--color-surface); color: var(--color-on-surface);
+  border-radius: var(--radius-pill); padding: 0.1rem 0.6rem; font-size: 0.8rem; cursor: pointer; margin: 0.1rem 0;
+}
+.chip:hover { background: var(--color-secondary-subtle); }
+.chip:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+@media (max-width: 760px) {
+  .dialog-panes { grid-template-columns: 1fr; }
+  .dialog-foot { flex-direction: column; }
+}
+.credits dt { font-weight: 700; margin-top: 0.6rem; }
+.credits dd { margin: 0.15rem 0 0; }
+
+.toast {
+  position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); z-index: 400;
+  background: var(--color-inverse-surface); color: var(--color-on-inverse-surface);
+  border-radius: var(--radius-sm); padding: 0.6rem 1rem; font-size: 0.88rem;
+  box-shadow: 0 4px 14px var(--shadow-strong);
+  max-width: calc(100vw - 2rem);
+}
+
+/* ── מפרשים לצד הכתוב (חלונית משמאל; עיצוב המקרא עצמו אינו משתנה) ── */
+.comm {
+  width: 22rem; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0;
+  background: var(--color-surface-container-low); border-inline-start: 1px solid var(--color-outline-variant);
+}
+.comm[hidden] { display: none; }
+.comm-head { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--color-outline-variant); }
+.comm-ref { flex: 1; color: var(--color-on-surface-variant); font-size: 0.85rem; }
+.comm-bar { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.5rem 0.75rem; }
+.comm-chip, .comm-add {
+  font: inherit; font-size: 0.8rem; padding: 0.15rem 0.6rem; border-radius: var(--radius-pill); cursor: pointer;
+  border: 1px solid var(--color-outline-variant); background: var(--color-secondary-container); color: var(--color-on-secondary-container);
+}
+.comm-add { background: var(--color-surface); color: var(--color-on-surface-variant); }
+.comm-body { flex: 1; overflow-y: auto; padding: 0 0.75rem 1.5rem; }
+.comm-sec h3 { margin: 0.9rem 0 0.3rem; font-size: 0.85rem; color: var(--color-on-surface-variant); border-bottom: 1px solid var(--color-outline-variant); }
+.comm-entry { display: flex; gap: 0.4rem; align-items: flex-start; margin: 0.45rem 0; }
+.comm-text { flex: 1; line-height: 1.6; font-size: 1.1rem; }
+.comm-frank .comm-text { font-family: var(--font-main); }
+/* «רש"י אמיתי» — גופן מותקן במחשב בלבד: רישיונו אוסר הפצה, ולכן אינו ארוז בתוסף */
+.comm-rashi .comm-text { font-family: 'RashiAmiti', 'Rashi Amiti', 'Rashi', var(--font-main); font-size: 1.2rem; }
+.comm-open { border: 0; background: transparent; cursor: pointer; color: var(--color-on-surface-variant); opacity: 0.55; font-size: 1rem; }
+.comm-open:hover { opacity: 1; }
+.comm-note { color: var(--color-on-surface-variant); font-size: 0.85rem; margin: 0.6rem 0; }
+@media (max-width: 900px) {
+  .comm { position: absolute; z-index: 40; top: 0; bottom: 0; left: 0; box-shadow: 0 8px 24px var(--shadow-soft); }
+}
+
+/* ── הפס העליון: שם בדרוגולין, והלוגו בזהב אוצריא ── */
+.topbar .brand-mark { filter: hue-rotate(10deg) saturate(0.8) brightness(1.03); }
+.topbar .brand-name {
+  margin: 0; font-family: var(--font-gutter); font-weight: 700; font-size: 2.3rem; line-height: 1.05;
+  white-space: nowrap; position: relative; top: 0.06em;
+  background: linear-gradient(100deg, var(--color-brand-gold-1) 0%, var(--color-brand-gold-2) 45%, var(--color-brand-gold-3) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@media (max-width: 600px) { .topbar .brand-name { font-size: 1.5rem; } }
+
+/* ── כפתורי החלוניות בשורה שמתחת לפס: ערך מקרא מימין, מפרשים משמאל ── */
+.subbar .pane-toggle {
+  display: inline-flex; align-items: center; gap: 0.35rem; height: var(--ctl-h); padding: 0 0.8rem;
+  margin-inline-start: 0.35rem; font: inherit; font-size: var(--ctl-fs); font-weight: var(--ctl-fw);
+  white-space: nowrap; cursor: pointer;
+  background: transparent; color: var(--color-on-surface);
+  border: 1px solid var(--ctl-border); border-radius: var(--radius-pill);
+}
+.subbar .pane-toggle .icon { width: var(--ctl-icon); height: var(--ctl-icon); display: block; }
+.subbar .pane-toggle:hover { background: var(--ctl-hover); }
+.subbar .pane-toggle[aria-pressed="true"] { background: var(--color-secondary-container); color: var(--color-on-secondary-container); border-color: transparent; }
+.subbar .pane-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.subbar .pane-toggle.pane-end { margin-inline-start: auto; }
+.subbar .pane-toggle.pane-end + .pane-toggle.pane-end { margin-inline-start: 0.35rem; } /* «קורא הדורות» ו«מפרשים» יחד בקצה השמאלי */
+
+/* ── «קורא הדורות» (1409): הסרגל הכרונולוגי בחלונית משמאל ── */
+.dorot {
+  width: 30rem; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0;
+  background: var(--color-surface-container-low); border-inline-start: 1px solid var(--color-outline-variant);
+}
+.dorot[hidden] { display: none; }
+/* «קורא הדורות» (הבעלים 25.11): החלונית צפופה — אפשר להרחיבה בגרירה, ולפרוש אותה על כל המסך */
+.dorot { position: relative; max-width: 100%; }
+.dorot.is-full { position: absolute; z-index: 60; inset: 0; width: 100%; max-width: none; border-inline-start: 0; }
+.dorot-resize { position: absolute; top: 0; bottom: 0; right: -4px; width: 8px; cursor: ew-resize; z-index: 2; }
+.dorot-resize:hover, .dorot-resize.on { background: color-mix(in srgb, var(--color-brand-gold-2) 35%, transparent); }
+.dorot.is-full .dorot-resize { display: none; }
+.dorot-tools { display: inline-flex; gap: 0.25rem; margin-inline-start: auto; }
+.dorot-tools button { border: 1px solid var(--color-outline-variant); background: transparent; color: inherit; border-radius: 0.5rem; min-width: 2rem; height: 2rem; cursor: pointer; font-size: 1rem; line-height: 1; }
+.dorot-tools button:hover { background: var(--ctl-hover); }
+.dorot-frame { flex: 1; width: 100%; border: 0; min-height: 0; background: transparent; }
+@media (max-width: 900px) {
+  .dorot { position: absolute; z-index: 40; top: 0; bottom: 0; left: 0; width: min(30rem, 100%); box-shadow: 0 8px 24px var(--shadow-soft); }
+}
+
+/* ── ערך מקרא (חלונית מימין, כמראה חלונית המפרשים) ── */
+.erech {
+  width: 24rem; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0;
+  background: var(--color-surface-container-low); border-inline-end: 1px solid var(--color-outline-variant);
+}
+.erech[hidden] { display: none; }
+.erech-body { flex: 1; overflow-y: auto; padding: 0.25rem 0.9rem 2rem; font-family: var(--font-main); }
+.e-h2 { font-family: var(--font-gutter); font-size: 1.5rem; margin: 0.6rem 0 0.4rem; color: var(--color-on-surface); }
+.e-h3 { font-family: var(--font-gutter); font-weight: 700; font-size: 1.15rem; cursor: pointer; padding: 0.35rem 0; color: var(--color-on-surface); }
+.e-sec { border-top: 1px solid var(--color-outline-variant); }
+.e-sec[open] > .e-h3 { color: var(--color-shelf); }
+.e-p { margin: 0.5rem 0; line-height: 1.55; font-size: 1.05rem; cursor: default; }
+.e-p[data-v] { cursor: pointer; }
+.e-hit { background: var(--color-primary-subtle); border-radius: var(--radius-sm); padding: 0.1rem 0.3rem; margin-inline: -0.3rem; }
+.e-b { font-weight: 700; }
+.e-i { font-style: italic; }
+.e-u { text-decoration: underline; }
+.e-hl { background: var(--color-erech-highlight); color: var(--color-erech-on-highlight); }
+.e-gr { color: var(--color-erech-grey); }
+.e-sm { font-size: 0.85em; }
+.e-lg { font-size: 1.2em; }
+.e-fr, .e-ta { font-family: var(--font-main); }
+.e-lem > .e-fr:first-child, .e-lem > .e-ta:first-child { font-weight: 700; }
+@media (max-width: 900px) {
+  .erech { position: absolute; z-index: 40; top: 0; bottom: 0; right: 0; box-shadow: 0 8px 24px var(--shadow-soft); }
+}
+
+/* «ערך מקרא»: כיווץ כותרת הפרשה כבאילן, והחיפוש (15.11) */
+.e-h2-row { display: flex; align-items: center; gap: 0.35rem; }
+.e-h2-row .e-h2 { cursor: pointer; flex: 1; }
+.erech .e-chev {
+  flex: 0 0 auto; width: 1.5rem; height: 1.5rem; padding: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%; color: var(--color-on-surface-variant);
+  background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-outline-variant);
+}
+.erech .e-chev:hover { background: var(--color-secondary-container); }
+.erech .e-chev .icon { width: 1rem; height: 1rem; transition: transform 250ms ease-in-out; }
+.erech .e-chev[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.e-search { padding: 0.45rem 0.75rem; border-bottom: 1px solid var(--color-outline-variant); }
+.e-search input {
+  width: 100%; padding: 0.35rem 0.6rem; border-radius: var(--radius-pill);
+  border: 1px solid var(--color-outline-variant); background: var(--color-surface); color: var(--color-on-surface);
+}
+.e-search input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 0; }
+.e-results { list-style: none; margin: 0; padding: 0; }
+.e-result {
+  display: block; width: 100%; text-align: start; cursor: pointer; margin: 0.2rem 0;
+  padding: 0.4rem 0.55rem; border: 1px solid transparent; border-radius: var(--radius-sm);
+  background: transparent; color: var(--color-on-surface); font-family: var(--font-main); font-size: 0.95rem; line-height: 1.5;
+}
+.e-result:hover { background: var(--color-secondary-subtle); }
+.e-result-place { display: block; font-family: var(--font-ui); font-size: 0.75rem; color: var(--color-on-surface-variant); }
+.e-result-h .e-result-place { font-weight: 700; color: var(--color-shelf); font-size: 0.85rem; }
+
+/* עידון (15.11): פסי גלילה דקים, וכפתורי הכיווץ של הכותרות הראשיות והמשניות בחלונית «ערך מקרא» */
+* { scrollbar-width: thin; scrollbar-color: var(--color-outline-variant) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--color-outline-variant); border-radius: var(--radius-pill); }
+*::-webkit-scrollbar-thumb:hover { background: var(--color-on-surface-variant); }
+
+.erech .e-chev { width: 1.2rem; height: 1.2rem; box-shadow: none; background: transparent; opacity: 0.55; transition: opacity 150ms, background 150ms; }
+.erech .e-chev:hover, .erech .e-chev:focus-visible { opacity: 1; background: var(--color-secondary-subtle); }
+.erech .e-chev .icon { width: 0.85rem; height: 0.85rem; }
+.e-h3 { list-style: none; display: flex; align-items: center; gap: 0.4rem; }
+.e-h3::-webkit-details-marker { display: none; }
+.e-h3::before {
+  content: ''; flex: 0 0 auto; width: 0.4rem; height: 0.4rem; margin-inline: 0.2rem 0.1rem;
+  border-inline-end: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg); opacity: 0.5; transition: transform 200ms ease-in-out, opacity 150ms;
+}
+.e-sec[open] > .e-h3::before { transform: rotate(-135deg); opacity: 0.8; }
+.e-h3:hover::before { opacity: 1; }
+
+/* עידון עיגולי האילן (15.11): כבחלונית «ערך מקרא» */
+.nav .nav-chev { width: 1.2rem; height: 1.2rem; box-shadow: none; background: transparent; opacity: 0.55; transition: opacity 150ms, background 150ms; }
+.nav .nav-chev:hover, .nav .nav-chev:focus-visible { opacity: 1; background: var(--color-secondary-subtle); }
+.nav .nav-chev .icon { width: 0.85rem; height: 0.85rem; }
+.nav .nav-leaf { opacity: 0; }
+
+/* ── «מקור נפתח»: סמל המידע על הספר, משמאל לכותרת, והחלון הפנימי ── */
+.book-title { position: relative; }
+.bi-btn {
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--color-on-surface-variant); font-size: 1.25rem; cursor: pointer; opacity: 0.75;
+}
+.bi-btn:hover, .bi-btn:focus-visible { opacity: 1; color: var(--color-primary); }
+.bi-btn .bi-ico { display: inline-flex; width: 1em; height: 1em; }
+.bi-btn svg { width: 100%; height: 100%; display: block; }
+.dialog.bi-dialog { width: min(40rem, 100%); height: auto; max-height: min(44rem, 100%); }
+.bi-body { overflow: auto; padding: 0.2rem 1.2rem 1.2rem; line-height: 1.75; }
+.bi-sec + .bi-sec { margin-top: 1.4rem; padding-top: 0.9rem; border-top: 1px solid var(--color-outline); }
+.bi-h { margin: 0 0 0.4rem; font-size: 1.05rem; font-weight: 700; }
+.bi-short { margin: 0 0 0.45rem; font-weight: 600; }
+.bi-long { margin: 0 0 0.6rem; font-size: 0.9em; white-space: pre-line; }
+.bi-grey { color: var(--color-on-surface-variant); }
+.bi-none { margin: 0; color: var(--color-on-surface-variant); }
+.bi-aq { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px dashed var(--color-outline); font-size: 0.9em; }
+.bi-aqh { margin: 0 0 0.35rem; font-size: 0.95em; font-weight: 700; }
+.bi-q { margin: 0 0 0.45rem; color: var(--color-on-surface-variant); }
+.bi-q-b { color: var(--color-on-surface); }
+.bi-link { margin: 0.2rem 0 0.45rem; font-size: 0.85em; color: var(--color-on-surface-variant); opacity: 0.85; }
+/* כותרת החלון בדרוגולין, כבכותרות הספרים; הגודל כשהיה (הבעלים, 19.11) */
+#bi-title { font-family: var(--font-gutter); }
+.bi-cite { margin: 0 0 0.6rem; font-size: 0.85em; color: var(--color-on-surface-variant); }
+
+/* ── «כווץ הכל» בחלוניות «מפרשים» ו«ערך מקרא», ומפרשים מתכווצים (הוראת הבעלים, 19.11) ── */
+.comm-head .pane-collapse {
+  flex: 0 0 auto; margin-inline-start: auto; width: 1.8rem; height: 1.8rem; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: 50%; cursor: pointer;
+  color: var(--color-on-surface-variant); opacity: 0.6;
+}
+.comm-head .pane-collapse:hover, .comm-head .pane-collapse:focus-visible { opacity: 1; background: var(--color-secondary-subtle); }
+.comm-head .pane-collapse .icon { width: 1.05rem; height: 1.05rem; display: block; }
+.comm-h-row { display: flex; align-items: center; gap: 0.35rem; margin: 0.9rem 0 0.3rem; border-bottom: 1px solid var(--color-outline-variant); }
+.comm-h-row h3 { margin: 0; border: 0; flex: 1; cursor: pointer; }
+.comm .e-chev { flex: 0 0 auto; width: 1.2rem; height: 1.2rem; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: transparent; opacity: 0.55; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: inherit; }
+.comm .e-chev:hover, .comm .e-chev:focus-visible { opacity: 1; background: var(--color-secondary-subtle); }
+.comm .e-chev .icon { width: 0.85rem; height: 0.85rem; transition: transform 250ms ease-in-out; }
+.comm .e-chev[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.comm-sec-body[hidden] { display: none; }
+/* מובאה במסגרת עדינה אחר הארוך (שופטים; הבעלים, 19.11) */
+.bi-qbox { margin: 0.2rem 0 0.6rem; padding: 0.45rem 0.75rem; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-sm, 8px);
+  font-family: 'FrankRuhlCLM', 'Frank Ruehl CLM', 'David', serif; font-size: 0.85em; line-height: 1.65; color: var(--color-on-surface-variant); text-align: justify; }
+.bi-qbox-c { white-space: nowrap; font-size: 0.8em; opacity: 0.85; }

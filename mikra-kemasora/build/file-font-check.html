@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>בדיקת גופן הגליון ב-file://</title>
+  <!-- כלי בדיקה בלבד, מחוץ ל-src ואינו נארז. נפתח מן הדיסק (file://), כמו באוצריא,
+       ומדווח ב-<pre id="report">: (א) הגופן מבתים — כפי שהתוסף טוען אותו
+       (data/font-drugulin.js); (ב) לשם השוואה — אותו גופן ב-url() מקובץ סמוך.
+       הפעלה: msedge --headless --dump-dom "file:///…/build/file-font-check.html" -->
+  <base href="../src/">
+</head>
+<body>
+  <pre id="report">…</pre>
+  <script src="data/font-drugulin.js"></script>
+  <script>
+    (async function () {
+      const out = { protocol: location.protocol, origin: String(location.origin) };
+      try {
+        const d = window.MIKRA_FONT_DRUGULIN;
+        out.scriptLoaded = !!(d && d.base64);
+        const bin = atob(d.base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const face = new FontFace(d.family, bytes.buffer, { weight: '100 900' });
+        document.fonts.add(face);
+        await face.load();
+        out.fromBytes = face.status;
+        out.check = document.fonts.check('1em "Drugulin CLM"');
+      } catch (e) {
+        out.fromBytes = 'error: ' + e;
+      }
+      try {
+        const url = new FontFace('UrlProbe', "url('fonts/drugulinclm-bold-webfont.ttf') format('truetype')");
+        document.fonts.add(url);
+        await url.load();
+        out.fromUrl = url.status;
+      } catch (e) {
+        out.fromUrl = 'error: ' + (e && e.name) + ' ' + (e && e.message);
+      }
+      document.getElementById('report').textContent = JSON.stringify(out);
+    })();
+  </script>
+</body>
+</html>

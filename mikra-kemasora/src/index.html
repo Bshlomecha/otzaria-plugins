@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>המקרא כמסורה</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- הנתונים: רשימת הספרים, החלוקות ומקור הנוסח. כל ספר נטען כשנפתח. -->
+  <script src="data/index.js"></script>
+  <script src="data/divisions.js"></script>
+  <script src="data/makor.js"></script>
+  <script src="data/songs.js"></script>
+  <script src="data/readings.js"></script>
+  <script src="data/erech.js"></script>
+  <!-- «קורא הדורות» (1409): תאריכי «נתינת הדורות» לצד הכתוב (build/make-dorot.py) -->
+  <script src="data/dorot.js"></script>
+  <!-- «מקור נפתח»: המידע על ספרי המקרא (ייצוא חד־כיווני, build/make-bookinfo.py) -->
+  <script src="data/bookinfo.js"></script>
+  <!-- גופן הגליון, בבתים (build/make-font.py): נטען גם מ-file:// -->
+  <script src="data/font-drugulin.js"></script>
+  <!-- הלוגיקה: מודולים עצמאיים, ושכבת המארח -->
+  <script src="mikra-structure.js"></script>
+  <script src="mikra-citation.js"></script>
+  <script src="holy-name.js"></script>
+  <script src="mikra-commentary.js"></script>
+  <script src="host.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

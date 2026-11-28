@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "org.bshlomecha.mishna-kemasora",
+  "name": "המשנה המסורה",
+  "version": "0.1.8",
+  "description": "ששה סדרי משנה — סדרים, מסכתות, פרקים ומשניות — עם מפרשים משמאל (ברטנורא ויכין) וחלונית «ערך משנה» מימין.",
+  "author": "Bshlomecha",
+  "entrypoint": "index.html",
+  "icon": "icon/icon.png",
+  "minAppVersion": "0.9.97",
+  "sdkVersion": "1.x",
+  "stability": "experimental",
+  "permissions": [
+    "reader.open",
+    "settings.read",
+    "library.links.read",
+    "library.content.read",
+    "app.startup_contributions",
+    "reader.toolbar"
+  ],
+  "network": {
+    "enabled": false,
+    "allowlist": []
+  },
+  "contributes": {
+    "toolTab": {
+      "title": "המשנה המסורה",
+      "order": 493,
+      "allowOrderBeforeBuiltIns": false,
+      "defaultPinned": true,
+      "iconName": "book_open_tzurat_hadaf_24_regular"
+    },
+    "startup": {
+      "toolbarItems": [
+        {
+          "id": "open-mishna-kemasora",
+          "title": "פתח ב«המשנה המסורה»",
+          "icon": "book_open_tzurat_hadaf_24_regular",
+          "contexts": ["reader-text"],
+          "openPlugin": true
+        }
+      ]
+    },
+    "publishedDataTypes": []
+  }
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- כלי בדיקה בלבד (אינו נארז): מארח מדומה של אוצריא עם מפרשים, לבדיקת התוסף בדפדפן.
+     הפעלה: שרת סטטי על שורש התוסף (python -m http.server), ואז /build/comm-test.html -->
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <base href="../src/">
+  <title>בדיקת משנה כמסורה</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    // מארח מדומה: אותן קריאות ואותה צורת תשובה כמו ב-sdk/API_REFERENCE.md; שמות המפרשים — כפי שבמסד אוצריא
+    const store = {};
+    const handlers = window.__handlers = {};
+    window.__calls = [];
+    window.Otzaria = {
+      on(ev, fn) { handlers[ev] = fn; },
+      async call(method, p) {
+        p = p || {};
+        window.__calls.push([method, p]);
+        const ok = (data) => ({ success: true, data });
+        const name = String(p.bookId || '').replace(/^משנה /, '');
+        if (method === 'storage.get') return ok(store[p.key] === undefined ? null : store[p.key]);
+        if (method === 'storage.set') { store[p.key] = p.value; return ok(true); }
+        if (method === 'library.getLinkTargetsSummary') {
+          return ok({ maxSourceLine: 99999, targets: [
+            { targetTitle: 'יכין ' + name, connectionType: 'COMMENTARY', linkCount: 300 },
+            { targetTitle: 'מלאכת שלמה על משנה ' + name, connectionType: 'COMMENTARY', linkCount: 230 },
+            { targetTitle: 'ברטנורא על משנה ' + name, connectionType: 'COMMENTARY', linkCount: 223 },
+            { targetTitle: 'תוספות יום טוב על משנה ' + name, connectionType: 'COMMENTARY', linkCount: 159 },
+            { targetTitle: 'רמב"ם על משנה ' + name, connectionType: 'COMMENTARY', linkCount: 63 },
+            { targetTitle: 'תוספתא ' + name, connectionType: 'RELATED', linkCount: 74 }] });
+        }
+        if (method === 'library.getLinks') {
+          return ok({ truncated: false, links: p.targetTitles.flatMap((t, i) => [
+            { sourceLine: p.startLine, targetTitle: t, targetLine: 100 + i, targetHeRef: t + ' א, א', connectionType: 'COMMENTARY', isCommentary: true, targetCategoryId: 12 }]) });
+        }
+        if (method === 'library.getLinkContent') {
+          return ok({ items: p.links.map((l) => ({ content: '<b>מאימתי</b> — ' + l.targetTitle + ' לשורה ' + l.targetLine + ' <script>alert(1)<\/script>' })) });
+        }
+        if (method === 'reader.openBook') { window.__opened = p; return ok(true); }
+        if (method === 'reader.getActiveCommentators') return ok({ available: ['ברטנורא על משנה ברכות', 'יכין ברכות', 'רמב"ם על משנה ברכות'], active: [] });
+        if (method === 'reader.setActiveCommentators') { window.__activated = p; return ok({}); }
+        return { success: false, data: null, error: { code: 'not_found', message: method } };
+      },
+    };
+    window.addEventListener('load', () => setTimeout(() => handlers['plugin.boot'] && handlers['plugin.boot']({ theme: null }), 50));
+  </script>
+  <script src="data/index.js"></script>
+  <script src="data/erech.js"></script>
+  <script src="data/font-drugulin.js"></script>
+  <script src="mishna-commentary.js"></script>
+  <script src="host.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

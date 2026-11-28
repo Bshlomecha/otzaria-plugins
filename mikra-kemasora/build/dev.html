@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מקרא כמסורה — פיתוח</title>
+  <!-- דף פיתוח בלבד, מחוץ ל-src ואינו נארז: אותו דף, ומארח מדומה של אוצריא.
+       ?dark — ערכה כהה · ?holy=kuf|heh|asIs — הגדרת שם הוי"ה באוצריא ·
+       ?font=36 — גופן קריאה גדול · ?pos=2:404 — מקום התחלה. -->
+  <base href="../src/">
+  <link rel="stylesheet" href="app.css">
+  <script>
+    (function () {
+      const q = new URLSearchParams(location.search);
+      const dark = q.has('dark');
+      const handlers = {};
+      const store = {};
+      // ?pos=2:404 — מקום התחלה (ספר שבמסד ושורה), לצילומים
+      if (q.get('pos')) { const [b, l] = q.get('pos').split(':').map(Number); store.position = { bookId: b, line: l }; }
+      const light = {
+        primary: '#1565C0', onPrimary: '#FFFFFF', primaryContainer: '#D3E3FD', onPrimaryContainer: '#041E49',
+        secondary: '#565E71', onSecondary: '#FFFFFF', secondaryContainer: '#DAE2F9', onSecondaryContainer: '#131C2B',
+        surface: '#F9F9FF', onSurface: '#191C20', onSurfaceVariant: '#44474E',
+        surfaceContainerLowest: '#FFFFFF', surfaceContainerLow: '#F3F3FA', surfaceContainer: '#EDEDF4',
+        surfaceContainerHigh: '#E7E8EE', surfaceContainerHighest: '#E2E2E9',
+        error: '#BA1A1A', onError: '#FFFFFF', outline: '#74777F', outlineVariant: '#C4C6D0',
+        inverseSurface: '#2E3036', onInverseSurface: '#F0F0F7',
+      };
+      const darkScheme = {
+        primary: '#A8C8FF', onPrimary: '#06305F', primaryContainer: '#254777', onPrimaryContainer: '#D5E3FF',
+        secondary: '#BEC6DC', onSecondary: '#283141', secondaryContainer: '#3E4759', onSecondaryContainer: '#DAE2F9',
+        surface: '#111318', onSurface: '#E2E2E9', onSurfaceVariant: '#C4C6D0',
+        surfaceContainerLowest: '#0C0E13', surfaceContainerLow: '#191C20', surfaceContainer: '#1D2024',
+        surfaceContainerHigh: '#282A2F', surfaceContainerHighest: '#33353A',
+        error: '#FFB4AB', onError: '#690005', outline: '#8E9099', outlineVariant: '#44474E',
+        inverseSurface: '#E2E2E9', onInverseSurface: '#2E3036',
+      };
+      const theme = {
+        mode: dark ? 'dark' : 'light',
+        colorScheme: dark ? darkScheme : light,
+        typography: {
+          fontFamily: 'FrankRuhlCLM', fontSize: Number(q.get('font')) || 25, lineHeight: 1.5,
+          commentatorsFontFamily: 'NotoRashiHebrew', commentatorsFontSize: 22, uiFontFamily: 'Rubik',
+        },
+      };
+      const settings = { 'key-replace-holy-names': q.get('holy') !== 'asIs', 'key-holy-name-style': q.get('holy') || 'kuf' };
+      window.__devCalls = [];
+      window.Otzaria = {
+        call: async (method, payload) => {
+          window.__devCalls.push([method, payload]);
+          if (method === 'storage.get') return { success: true, data: store[payload.key] ?? null, error: null };
+          if (method === 'storage.set') { store[payload.key] = payload.value; return { success: true, data: true, error: null }; }
+          if (method === 'settings.get') return { success: true, data: settings[payload.key] ?? null, error: null };
+          if (method === 'app.getTheme') return { success: true, data: theme, error: null };
+          if (method === 'reader.openBookAtRef') return { success: true, data: true, error: null };
+          return { success: false, data: null, error: { code: 'error.not_found', message: method } };
+        },
+        on: (event, cb) => { (handlers[event] = handlers[event] || []).push(cb); },
+        off: () => {},
+      };
+      window.__devTheme = (mode) => {
+        theme.mode = mode; theme.colorScheme = mode === 'dark' ? darkScheme : light;
+        (handlers['theme.changed'] || []).forEach((cb) => cb(theme));
+      };
+      window.addEventListener('load', () => setTimeout(() => {
+        (handlers['plugin.boot'] || []).forEach((cb) => cb({
+          plugin: { id: 'org.bshlomecha.mikra-kemasora', version: '0.1.0' },
+          app: { version: '0.9.98', platform: 'windows', locale: 'he-IL', textDirection: 'rtl', runMode: 'foreground' },
+          theme,
+          permissions: ['reader.open', 'plugin.storage.read', 'plugin.storage.write', 'settings.read', 'events.subscribe:theme.changed'],
+        }));
+      }, 50));
+    })();
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="data/index.js"></script>
+  <script src="data/divisions.js"></script>
+  <script src="data/makor.js"></script>
+  <script src="data/songs.js"></script>
+  <script src="data/readings.js"></script>
+  <script src="data/bookinfo.js"></script>
+  <script src="data/erech.js"></script>
+  <script src="data/dorot.js"></script>
+  <script src="data/font-drugulin.js"></script>
+  <script src="mikra-structure.js"></script>
+  <script src="mikra-citation.js"></script>
+  <script src="holy-name.js"></script>
+  <script src="mikra-commentary.js"></script>
+  <script src="host.js"></script>
+  <script src="app.js"></script>
+  <!-- כלי המדידה (build/measure-lines.js) — לדף הפיתוח בלבד -->
+  <script src="../build/measure-lines.js"></script>
+</body>
+</html>

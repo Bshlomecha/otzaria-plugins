@@ -1,0 +1,429 @@
+{
+  "name": "מקרא כמסורה — נוסח הספרים",
+  "db": {
+    "db_version": "31",
+    "project_commit": "c6f281b2",
+    "corpus_seal": "17a2a39a5e7e269c"
+  },
+  "edition": {
+    "versionTitle": "Miqra according to the Masorah",
+    "heTitle": "מקרא על פי המסורה",
+    "versionSource": "https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94",
+    "preparedBy": "אבי קדיש, על בסיס הפרויקט שהכין באתר ויקיטקסט, ובעזרת תמיכה טכנית מכרעת מאת אראל סגל-הלוי ובנימין דנקלה",
+    "attribution": "ויקיטקסט",
+    "attributionUrl": "https://he.wikisource.org/wiki/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94#%D7%A8%D7%90%D7%A9",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.he",
+    "licenseStatement": "https://github.com/bdenckla/MAM-basics/blob/main/DATA-LICENSES.md",
+    "via": "ספריא (Sefaria) ← אוצריא",
+    "evidence": "book_version במסד אוצריא 32: המהדורה העיקרית (priority 2.0) בכל 39 הספרים, ברישיון CC-BY-SA; ובנוסח עצמו סימוני mam-* של המהדורה."
+  },
+  "aliyot": {
+    "name": "hebcal-leyning",
+    "url": "https://github.com/hebcal/hebcal-leyning",
+    "file": "src/aliyot.json (fullkriyah)",
+    "commit": "dc3e46a15ccf4e1bdc9802e32d7c807ffb8065b5",
+    "copyright": "Copyright (c) 2020, hebcal",
+    "license": "BSD 2-Clause",
+    "note": "עד 18.10.2026 מקוד אוצריא (aliyot_index.g.dart); הוחלף בהכרעת הבעלים, אחרי השוואה: 378 מ-378 עליות זהות."
+  },
+  "hash": "sha256 על \"lineIndex\\tid\\tcontent\\n\" לכל שורה לפי הסדר",
+  "lineFormat": "[lineIndex, id, content] — מזהי השורות המקוריים של המסד",
+  "books": [
+    {
+      "id": 1,
+      "title": "בראשית",
+      "order": 1,
+      "section": "תורה",
+      "file": "data/books/01.js",
+      "lines": 1584,
+      "sha256": "53904c473bc41dd6c224cc7a05c16b23f0ae969ac16ff5fe96cebbbbfca2fda4",
+      "bytes": 404940
+    },
+    {
+      "id": 2,
+      "title": "שמות",
+      "order": 2,
+      "section": "תורה",
+      "file": "data/books/02.js",
+      "lines": 1251,
+      "sha256": "f93f1ce5ee587d109ee85de584653cf8b3397943114c3a53958368ee52058ce8",
+      "bytes": 339607
+    },
+    {
+      "id": 3,
+      "title": "ויקרא",
+      "order": 3,
+      "section": "תורה",
+      "file": "data/books/03.js",
+      "lines": 887,
+      "sha256": "6ab9da8ba19221b0716209f758af0c5765a8166facddf8780cca1c5f766aabf6",
+      "bytes": 234688
+    },
+    {
+      "id": 4,
+      "title": "במדבר",
+      "order": 4,
+      "section": "תורה",
+      "file": "data/books/04.js",
+      "lines": 1325,
+      "sha256": "75153919a30f5db84fae19fd6e856d7308309a6b17cf3a8bfeb183e431841a97",
+      "bytes": 336287
+    },
+    {
+      "id": 5,
+      "title": "דברים",
+      "order": 5,
+      "section": "תורה",
+      "file": "data/books/05.js",
+      "lines": 991,
+      "sha256": "a963b527ddfddea7855d5ce34f15c3c9906e28bfcef7905cf2ebd4965d3cb433",
+      "bytes": 295083
+    },
+    {
+      "id": 6,
+      "title": "יהושע",
+      "order": 6,
+      "section": "נביאים",
+      "file": "data/books/06.js",
+      "lines": 683,
+      "sha256": "c25c875e6cbcb7eb8bd787e4ee16029c8bd94dad7e9ec831176b2d0a9d044359",
+      "bytes": 208346
+    },
+    {
+      "id": 7,
+      "title": "שופטים",
+      "order": 7,
+      "section": "נביאים",
+      "file": "data/books/07.js",
+      "lines": 640,
+      "sha256": "5feb338220ff1c4d22a06edb8374a428a3402f725386e95fcb122e76f3c12cd3",
+      "bytes": 203828
+    },
+    {
+      "id": 8,
+      "title": "שמואל א",
+      "order": 8,
+      "section": "נביאים",
+      "file": "data/books/08.js",
+      "lines": 843,
+      "sha256": "272529edc2df61efe39d293c92ab2ef24df2879aa76c05f3d1090675b3b7a12f",
+      "bytes": 277340
+    },
+    {
+      "id": 9,
+      "title": "שמואל ב",
+      "order": 9,
+      "section": "נביאים",
+      "file": "data/books/09.js",
+      "lines": 720,
+      "sha256": "5a1f7dd0ba9e86756b12d96658b7f32cca484fafcd53dc972855df958b65a3dd",
+      "bytes": 234458
+    },
+    {
+      "id": 10,
+      "title": "מלכים א",
+      "order": 10,
+      "section": "נביאים",
+      "file": "data/books/10.js",
+      "lines": 840,
+      "sha256": "0d31f9adcc6f64de951f534694e9e8e1cf57b465dbcd8b2756c9daa980040aec",
+      "bytes": 266046
+    },
+    {
+      "id": 11,
+      "title": "מלכים ב",
+      "order": 11,
+      "section": "נביאים",
+      "file": "data/books/11.js",
+      "lines": 745,
+      "sha256": "d234026329e03af70f11f5f544e911b381ee3fb2c6b1dd836ee04eccb5933571",
+      "bytes": 248545
+    },
+    {
+      "id": 12,
+      "title": "ישעיהו",
+      "order": 12,
+      "section": "נביאים",
+      "file": "data/books/12.js",
+      "lines": 1358,
+      "sha256": "c80c2d09ff595ef0992e1807fb9d255063b56c05a6d8f3eb42fe1d7641ff65bc",
+      "bytes": 359528
+    },
+    {
+      "id": 13,
+      "title": "ירמיהו",
+      "order": 13,
+      "section": "נביאים",
+      "file": "data/books/13.js",
+      "lines": 1417,
+      "sha256": "ae4d31229c14ef507040d812ec22d5f3b9bd08e1fd0dfbf0d6cfb7897ac61400",
+      "bytes": 453687
+    },
+    {
+      "id": 14,
+      "title": "יחזקאל",
+      "order": 14,
+      "section": "נביאים",
+      "file": "data/books/14.js",
+      "lines": 1322,
+      "sha256": "e8d3a122694d6b40061f9690a4b634495ef42122266f50d2def3e25b8fe3ab3f",
+      "bytes": 392454
+    },
+    {
+      "id": 15,
+      "title": "הושע",
+      "order": 15,
+      "section": "נביאים",
+      "file": "data/books/15.js",
+      "lines": 212,
+      "sha256": "9ac87de3c2ac99e657b1e012d1d9d46099ee3849364cceec35c8ae23510f0960",
+      "bytes": 49448
+    },
+    {
+      "id": 16,
+      "title": "יואל",
+      "order": 16,
+      "section": "נביאים",
+      "file": "data/books/16.js",
+      "lines": 78,
+      "sha256": "b00247a9c6b42a6efc8b1a0a24771e285004b49a2adcaba8b85703e27e440d05",
+      "bytes": 19747
+    },
+    {
+      "id": 17,
+      "title": "עמוס",
+      "order": 17,
+      "section": "נביאים",
+      "file": "data/books/17.js",
+      "lines": 156,
+      "sha256": "ee173edc13e2e84e490a5f030497b2ca672d7e6c21c1a37acf7664aa0ee8b5ca",
+      "bytes": 41754
+    },
+    {
+      "id": 18,
+      "title": "עובדיה",
+      "order": 18,
+      "section": "נביאים",
+      "file": "data/books/18.js",
+      "lines": 23,
+      "sha256": "ceba540c672dd6f29d4b7b31927907312cdd456c5b0c3e3ab33e6460ab5b89c6",
+      "bytes": 5849
+    },
+    {
+      "id": 19,
+      "title": "יונה",
+      "order": 19,
+      "section": "נביאים",
+      "file": "data/books/19.js",
+      "lines": 53,
+      "sha256": "c18e788ca91c48891039b9aefc6a63b5e3be83701cef4a7350df384ad46addd2",
+      "bytes": 13811
+    },
+    {
+      "id": 20,
+      "title": "מיכה",
+      "order": 20,
+      "section": "נביאים",
+      "file": "data/books/20.js",
+      "lines": 113,
+      "sha256": "fcfa25c9d506988020ae88346968a77b96784901025bdd4db41648f92ffb10a3",
+      "bytes": 29300
+    },
+    {
+      "id": 21,
+      "title": "נחום",
+      "order": 21,
+      "section": "נביאים",
+      "file": "data/books/21.js",
+      "lines": 51,
+      "sha256": "6fe2e6a0dc10a78677490dd05a45a83311b3696b14f86e9b7a0f8dae8ff07c81",
+      "bytes": 12235
+    },
+    {
+      "id": 22,
+      "title": "חבקוק",
+      "order": 22,
+      "section": "נביאים",
+      "file": "data/books/22.js",
+      "lines": 60,
+      "sha256": "9b8ce7096fc86ccdf7181abd1c1473e1f2dbf127e5a5f9802d2b6c8ae1887878",
+      "bytes": 13918
+    },
+    {
+      "id": 23,
+      "title": "צפניה",
+      "order": 23,
+      "section": "נביאים",
+      "file": "data/books/23.js",
+      "lines": 57,
+      "sha256": "2e429a72a4a3f834525f7fe09ab8ba37ff004e8e8f0dbb70c0ad6a17a5cce724",
+      "bytes": 15616
+    },
+    {
+      "id": 24,
+      "title": "חגי",
+      "order": 24,
+      "section": "נביאים",
+      "file": "data/books/24.js",
+      "lines": 41,
+      "sha256": "5885b4029f9c4ec669b059de42548660e736b948a8cc8a01152df1223ab794cf",
+      "bytes": 12152
+    },
+    {
+      "id": 25,
+      "title": "זכריה",
+      "order": 25,
+      "section": "נביאים",
+      "file": "data/books/25.js",
+      "lines": 226,
+      "sha256": "578adfc99a07cae0358d4206ac3b700c2766db5a16a06a0c7688f9bd70edbbdc",
+      "bytes": 64026
+    },
+    {
+      "id": 26,
+      "title": "מלאכי",
+      "order": 26,
+      "section": "נביאים",
+      "file": "data/books/26.js",
+      "lines": 59,
+      "sha256": "5ddc6afb4a64a7d9f852d2766b946a7e9cc0efa26fa6eacbf0533048d93756c8",
+      "bytes": 17435
+    },
+    {
+      "id": 28,
+      "title": "תהילים",
+      "order": 27,
+      "section": "כתובים",
+      "file": "data/books/28.js",
+      "lines": 2678,
+      "sha256": "9669ecb54687ec9f802a1918b54b992a57270ce29c39cda75df148edda6206ef",
+      "bytes": 455962
+    },
+    {
+      "id": 30,
+      "title": "משלי",
+      "order": 28,
+      "section": "כתובים",
+      "file": "data/books/30.js",
+      "lines": 947,
+      "sha256": "f024f45d15fae28942817c32b7ecf61a2329a94c2364ae4759ffa865af1cb7d5",
+      "bytes": 155514
+    },
+    {
+      "id": 29,
+      "title": "איוב",
+      "order": 29,
+      "section": "כתובים",
+      "file": "data/books/29.js",
+      "lines": 1113,
+      "sha256": "c2871884d4549608b9b9f03c0b52fd86334bccb087f93a63acb256e8e413b3b3",
+      "bytes": 182177
+    },
+    {
+      "id": 31,
+      "title": "שיר השירים",
+      "order": 30,
+      "section": "כתובים",
+      "file": "data/books/31.js",
+      "lines": 126,
+      "sha256": "1b32fafc109501afbfaad1770ab8c09519d8d27ac7e87184ecaada5e1504817e",
+      "bytes": 28882
+    },
+    {
+      "id": 27,
+      "title": "רות",
+      "order": 31,
+      "section": "כתובים",
+      "file": "data/books/27.js",
+      "lines": 90,
+      "sha256": "795950af64a1a772ad72bc59da82efe70d8bd8a896181c14e68d32d4a9dbf09e",
+      "bytes": 26241
+    },
+    {
+      "id": 33,
+      "title": "איכה",
+      "order": 32,
+      "section": "כתובים",
+      "file": "data/books/33.js",
+      "lines": 160,
+      "sha256": "cc49ce926f37736660d6b9c01efb628baf554600f9a103243725d6702043a306",
+      "bytes": 46261
+    },
+    {
+      "id": 32,
+      "title": "קהלת",
+      "order": 33,
+      "section": "כתובים",
+      "file": "data/books/32.js",
+      "lines": 235,
+      "sha256": "39609727a0bc1db4ecf8cc4fece091c3479f6d59b1bd7b27aa8f5ab98e403be6",
+      "bytes": 58550
+    },
+    {
+      "id": 34,
+      "title": "אסתר",
+      "order": 34,
+      "section": "כתובים",
+      "file": "data/books/34.js",
+      "lines": 178,
+      "sha256": "34dd66aed41067d1930412ba8312aac0f158bd3bc015614332410cc0003e32bd",
+      "bytes": 64725
+    },
+    {
+      "id": 35,
+      "title": "דניאל",
+      "order": 35,
+      "section": "כתובים",
+      "file": "data/books/35.js",
+      "lines": 370,
+      "sha256": "011b5ff9bb1054f2702f0c67fb612290704f59ade6aaa6048607497385ea00bd",
+      "bytes": 134666
+    },
+    {
+      "id": 36,
+      "title": "עזרא",
+      "order": 36,
+      "section": "כתובים",
+      "file": "data/books/36.js",
+      "lines": 291,
+      "sha256": "8dbf46b08841c7a9a84d7804bec99c543177d52ac92d6774df92be9312fce85a",
+      "bytes": 95741
+    },
+    {
+      "id": 37,
+      "title": "נחמיה",
+      "order": 37,
+      "section": "כתובים",
+      "file": "data/books/37.js",
+      "lines": 419,
+      "sha256": "9243346f9c74ddd95d5440828bc1f2540111bff2decf62c53e9d6bd9cb490e35",
+      "bytes": 124552
+    },
+    {
+      "id": 38,
+      "title": "דברי הימים א",
+      "order": 38,
+      "section": "כתובים",
+      "file": "data/books/38.js",
+      "lines": 973,
+      "sha256": "a96b69dd823342d4534514888026f3bda3440e917f3624d489929c443d7d96d1",
+      "bytes": 259658
+    },
+    {
+      "id": 39,
+      "title": "דברי הימים ב",
+      "order": 39,
+      "section": "כתובים",
+      "file": "data/books/39.js",
+      "lines": 859,
+      "sha256": "75059a2eee8eb8efc5fa2bf08ec077af27f33b272bed1b01495bc0d343c3cbd8",
+      "bytes": 284668
+    }
+  ],
+  "totalLines": 24174,
+  "liveCheck": {
+    "db_version": "32",
+    "identicalBooks": 39
+  }
+}

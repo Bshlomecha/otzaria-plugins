@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "org.bshlomecha.mikra-kemasora",
+  "name": "המקרא כמסורה",
+  "version": "0.1.40",
+  "description": "ספרי המקרא ברצף כמסורה — פסקאות לפי פתוחות וסתומות, פרשות ועליות בשוליים, ופרק ופסוק כציון בלבד.",
+  "author": "Bshlomecha",
+  "entrypoint": "index.html",
+  "icon": "icon/icon.png",
+  "minAppVersion": "0.9.97",
+  "sdkVersion": "1.x",
+  "stability": "experimental",
+  "permissions": [
+    "reader.open",
+    "settings.read",
+    "calendar.read",
+    "library.links.read",
+    "library.content.read"
+  ],
+  "network": {
+    "enabled": false,
+    "allowlist": []
+  },
+  "contributes": {
+    "toolTab": {
+      "title": "המקרא כמסורה",
+      "order": 492,
+      "allowOrderBeforeBuiltIns": false,
+      "defaultPinned": true,
+      "iconName": "torah_scroll_24_regular"
+    },
+    "publishedDataTypes": []
+  }
+}
