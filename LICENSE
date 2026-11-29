@@ -1,21 +1,25 @@
-MIT License
+Copyright (c) 2026 Bshlomecha. All rights reserved.
+כל הזכויות שמורות © 2026 Bshlomecha.
 
-Copyright (c) 2026 Bshlomecha
+SOURCE-AVAILABLE LICENSE — קוד גלוי לעיון ולתרומה
+===================================================
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Viewing and contributing / עיון ותרומה
+   You may view, clone and run this code locally for the purpose of reviewing it, testing it, and preparing and submitting contributions (pull requests) to this repository.
+   מותר לעיין בקוד, לשכפל אותו ולהריץ אותו מקומית לצורך בדיקה, ביקורת והכנת תרומות (Pull Requests) לריפו זה.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Contributions / תרומות
+   By submitting a contribution you confirm that you wrote it or have the right to submit it, and you grant the owner a perpetual, worldwide, royalty-free, irrevocable license to use, modify, publish and sublicense it, as part of this project or otherwise. The owner decides in his sole discretion whether to accept, modify or reject any contribution.
+   שליחת תרומה היא הצהרה שאתה הכותב או בעל הזכות לשלוח אותה, ומתן רישיון קבוע, עולמי, ללא תמורה ובלתי הדיר לבעלים להשתמש בה, לשנותה, לפרסמה ולהעניק בה רישיון משנה. הבעלים מחליט לפי שיקול דעתו אם לקבל, לשנות או לדחות כל תרומה.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Everything else requires permission / כל שימוש אחר טעון אישור
+   Any other use — including redistribution, publishing a copy or derivative work (including a fork published as a separate plugin), inclusion in another product, and commercial use — requires prior written permission from the owner. Permission may be given to a named person (for example, in a reply in the Otzaria forum or in a GitHub comment) and may be limited in scope.
+   כל שימוש אחר — לרבות הפצה, פרסום עותק או יצירה נגזרת (לרבות fork המפורסם כתוסף נפרד), שילוב במוצר אחר ושימוש מסחרי — טעון אישור מראש ובכתב מהבעלים. האישור יכול להינתן לאדם מסוים (למשל בתגובה בפורום אוצריא או בהערה ב-GitHub) ולהיות מוגבל בהיקפו.
+
+4. Third-party material / חומר צד שלישי
+   Texts, data, fonts and libraries of third parties remain under their own licenses (see CREDITS where present). This license does not apply to them.
+   נוסחים, נתונים, גופנים וספריות של צד שלישי נשארים ברישיונם (ראו CREDITS במקום שקיים). רישיון זה אינו חל עליהם.
+
+5. No warranty / ללא אחריות
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE OWNER IS NOT LIABLE FOR ANY DAMAGES ARISING FROM ITS USE.
+   התוכנה ניתנת "כמות שהיא", ללא אחריות מכל סוג, והבעלים אינו אחראי לנזק הנובע משימוש בה.
